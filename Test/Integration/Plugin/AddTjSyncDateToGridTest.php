@@ -2,6 +2,7 @@
 
 namespace Taxjar\SalesTax\Test\Integration\Observer;
 
+use Magento\Framework\DB\Select;
 use Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory;
 use Magento\Customer\Model\ResourceModel\Online\Grid\Collection as CustomerGridCollection;
 use Magento\Sales\Model\ResourceModel\Order\Creditmemo\Grid\Collection as CreditmemoGridCollection;
@@ -85,6 +86,27 @@ class AddTjSyncDateToGridTest extends IntegrationTestCase
         $this->assertSame($expectedJoinParts['joinType'], $joinParts['sales_alias']['joinType']);
         $this->assertSame($expectedJoinParts['tableName'], $joinParts['sales_alias']['tableName']);
         $this->assertSame($expectedJoinParts['joinCondition'], $joinParts['sales_alias']['joinCondition']);
+    }
+
+    public function testJoinedGridMassActionFilters()
+    {
+        $subject = $this->objectManager->get(CollectionFactory::class);
+        $sut = $this->objectManager->get(AddTjSyncDateToGrid::class);
+
+        $grids = [OrderGridCollection::class, CreditmemoGridCollection::class, OrderCreditmemoGridCollection::class];
+        foreach ($grids as $grid) {
+            foreach (['in' => 'IN', 'nin' => 'NOT IN'] as $condition => $operator) {
+                $collection = $this->objectManager->create($grid);
+                $sut->afterGetReport($subject, $collection);
+                $collection->addFieldToFilter('entity_id', [$condition => [1]]);
+                $collection->addFieldToFilter('main_table.created_at', ['gteq' => '2000-01-01 00:00:00']);
+
+                $where = implode(' ', $collection->getSelect()->getPart(Select::WHERE));
+                $this->assertStringContainsString('`main_table`.`entity_id` ' . $operator, $where);
+                $this->assertStringContainsString('`main_table`.`created_at`', $where);
+                $this->assertIsArray($collection->getAllIds());
+            }
+        }
     }
 
     public function testAfterGetReportOtherGrid()

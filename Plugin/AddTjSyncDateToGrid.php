@@ -39,6 +39,7 @@ class AddTjSyncDateToGrid
             || $collection instanceof CreditmemoGridCollection
             || $collection instanceof OrderCreditmemoGridCollection
         ) {
+            $collection->addFilterToMap('entity_id', 'main_table.entity_id');
             $table = $collection instanceof OrderGridCollection ? 'sales_order' : 'sales_creditmemo';
             $collection->getSelect()->joinLeft(
                 ['sales_alias' => $collection->getConnection()->getTableName($table)],
