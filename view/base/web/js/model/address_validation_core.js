@@ -117,7 +117,7 @@ function (ko, $) {
 
         formatAddress: function (address) {
             return {
-                'street0': address.street[0],
+                'street0': address.street.filter(Boolean).join(' '),
                 'city': address.city,
                 'region': address.region_id,
                 'country': address.country_id,
@@ -136,7 +136,7 @@ function (ko, $) {
 
         formatSuggestedAddress: function (suggestedAddress) {
             return {
-                'street0': suggestedAddress.street[0],
+                'street0': suggestedAddress.street.filter(Boolean).join(' '),
                 'city': suggestedAddress.city,
                 'region': suggestedAddress.regionId,
                 'country': suggestedAddress.countryId,

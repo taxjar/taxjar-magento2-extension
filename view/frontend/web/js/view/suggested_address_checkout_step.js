@@ -130,9 +130,16 @@ function (
                     originalAddress.telephone = addrs[id].address.telephone ?? quote.shippingAddress().telephone;
                 }
 
-                addrs[id].address.street.forEach(function(item, index) {
-                   originalAddress.street[index] = item;
-                });
+                var street = addrs[id].address.street;
+                var streetLength = Math.max(Object.keys(originalAddress.street).length, street.length);
+                originalAddress.street = [];
+
+                // street address does not update when updating the checkout provider shipping address
+                // that input must be updated individually
+                for (var index = 0; index < streetLength; index++) {
+                    originalAddress.street[index] = street[index] || '';
+                    $('.form-shipping-address input[name="street[' + index + ']"]').val(originalAddress.street[index]);
+                }
 
                 if (id !== 0) {
                     originalAddress.taxjar_attributes = {
@@ -143,10 +150,6 @@ function (
                         suggestedAddress: false
                     };
                 }
-
-                // street address does not update when updating the checkout provider shipping address
-                // that input must be updated individually
-                $('.form-shipping-address input[name="street[0]"]').val(originalAddress.street[0]);
 
                 checkoutProvider.set('shippingAddress', originalAddress);
                 checkoutProvider.trigger('shippingAddress', originalAddress);
