@@ -35,9 +35,11 @@ define([
 
             var self = this;
 
-            $(document).on('change', '[name="street[0]"], [name="city"], [name="region_id"]', function () {
+            $(document).on('change', '[name^="street["], [name="city"], [name="region_id"]', function () {
                 avCore.getSuggestedAddresses({
-                    street: [self.source.get('shippingAddress.street.0')],
+                    street: $.map(self.source.get('shippingAddress.street'), function (line) {
+                        return line;
+                    }),
                     city: self.source.get('shippingAddress.city'),
                     region_id: self.source.get('shippingAddress.region_id'),
                     postcode: self.source.get('shippingAddress.postcode'),
